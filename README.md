@@ -1,5 +1,9 @@
 # ML from scratch: CSC 272 assignments
 
+Project page: https://talha-0.github.io/ml-from-scratch/
+
+The final project of the same course is in its own repo: https://github.com/talha-0/ml-classifier-comparison
+
 These are my four solo programming assignments from CSC 272 (Machine Learning) at Hofstra University. Each one implements a classic classifier in NumPy and then runs a set of experiments on small 2D datasets.
 
 Two things to know before reading the code:
