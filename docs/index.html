@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML from scratch: four classifiers in NumPy</title>
+<meta name="description" content="Decision trees, KNN, perceptron and logistic regression, and SVM, implemented in NumPy for a machine learning course, with the experiments I ran on each.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="ML from scratch: four classifiers in NumPy">
+<meta property="og:description" content="Decision trees, KNN, perceptron and logistic regression, and SVM, implemented in NumPy for a machine learning course, with the experiments I ran on each.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://talha-0.github.io/ml-from-scratch/">
+<meta property="og:image" content="https://talha-0.github.io/ml-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SVM decision boundaries with a linear kernel and an RBF kernel">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main>
+<h1>ML from scratch: four classifiers in NumPy</h1>
+<p>These are my four programming assignments from CSC 272 (Machine Learning) at Hofstra University. Each one implements a classic classifier in NumPy and then runs a set of experiments on small 2D datasets. The experiments show things like a tree that memorizes noise, a model that is 99.2% accurate but finds only 20% of the rare class, and data that a straight line cannot split.</p>
+<p class="credit">Solo work, built on starter files from the course. The class layout, function signatures, dataset loaders and plotting helpers were given. My work is the training and prediction logic of each model and the experiment code. The models do not use scikit-learn.</p>
+<h2>1. Decision trees</h2>
+<p>I wrote entropy, information gain, the best split search, and recursive training and prediction. With no depth limit the tree memorizes the training set and draws thin strips around single noisy points. A max depth of 4 gave the best validation accuracy.</p>
+<div class="table"><table>
+<tr><th>Circle dataset</th><th class="n">Training</th><th class="n">Validation</th></tr>
+<tr><td>Max depth 1</td><td class="n">0.645</td><td class="n">0.6</td></tr>
+<tr><td>Max depth 4</td><td class="n">0.975</td><td class="n">0.95</td></tr>
+<tr><td>No limit</td><td class="n">1.0</td><td class="n">0.93</td></tr>
+</table></div>
+<figure class="small">
+<img src="media/part4_depth_tuning.png" width="640" height="480" alt="Line chart of training and validation accuracy for max depth 1 to 20" loading="lazy">
+<figcaption>Validation accuracy peaks at 0.95 at max depth 4, while training accuracy keeps climbing to 1.0.</figcaption>
+</figure>
+<figure class="small">
+<img src="media/part2_unconstrained_val.png" width="640" height="480" alt="Decision regions of the tree with no depth limit" loading="lazy">
+<figcaption>No depth limit, shown with the validation data.</figcaption>
+</figure>
+<figure class="small">
+<img src="media/part5_depth4_val.png" width="640" height="480" alt="Decision regions of the tree with max depth 4" loading="lazy">
+<figcaption>Max depth 4, shown with the validation data.</figcaption>
+</figure>
+<p><a href="https://github.com/talha-0/ml-from-scratch/tree/main/01-decision-trees">Code and full results for decision trees</a></p>
+<h2>2. K-nearest neighbors</h2>
+<p>I wrote the distance calculation, the prediction step, and precision, recall and F1. I tuned k in two ways. A single validation set picked k=33 with a validation accuracy of 1.0, but the test accuracy was 0.87. Cross validation with 10 folds picked k=20 with a mean validation accuracy of 0.875 and a test accuracy of 0.88, so its estimate was much closer.</p>
+<p>On an imbalanced dataset (99% one class), KNN with k=8 had 0.992 accuracy but a recall of 0.2.</p>
+<figure class="small">
+<img src="media/part2c_cross_validation_tuning.png" width="640" height="480" alt="Line chart of cross validation accuracy for k from 1 to 100" loading="lazy">
+<figcaption>Mean training and validation accuracy over 10 folds, with one standard deviation shaded. The best mean validation accuracy is at k=20.</figcaption>
+</figure>
+<figure class="small">
+<img src="media/part3b_imbalanced_k8.png" width="640" height="480" alt="KNN decision regions on the imbalanced dataset" loading="lazy">
+<figcaption>The imbalanced dataset with k=8. The model finds only 20% of the class 1 points.</figcaption>
+</figure>
+<p><a href="https://github.com/talha-0/ml-from-scratch/tree/main/02-knn">Code and full results for KNN</a></p>
+<h2>3. Perceptron and logistic regression</h2>
+<p>The perceptron needed 8 passes to converge on data with a small margin and 2 with a large margin. It never settled on data that a line cannot separate. I trained logistic regression with stochastic gradient descent and compared learning rates.</p>
+<div class="table"><table>
+<tr><th>Learning rate</th><th class="n">Final loss</th><th class="n">Epochs</th><th class="n">Training accuracy</th></tr>
+<tr><td>0.00001</td><td class="n">0.488</td><td class="n">1000</td><td class="n">0.85</td></tr>
+<tr><td>0.01</td><td class="n">0.031</td><td class="n">1000</td><td class="n">1.0</td></tr>
+<tr><td>1</td><td class="n">0.053</td><td class="n">4</td><td class="n">0.95</td></tr>
+</table></div>
+<p>I also computed the ROC curve and the area under it (AUC): 0.981 at learning rate 0.01, against 0.940 at learning rate 1.</p>
+<figure class="small">
+<img src="media/part3_roc_alpha_0.01.png" width="640" height="480" alt="ROC curve with an area of 0.981" loading="lazy">
+<figcaption>ROC curve on the training set for learning rate 0.01.</figcaption>
+</figure>
+<figure class="small">
+<img src="media/part2_loss_alpha_0.01.png" width="640" height="480" alt="Loss falling over 1000 epochs" loading="lazy">
+<figcaption>Loss for learning rate 0.01 over 1000 epochs.</figcaption>
+</figure>
+<p><a href="https://github.com/talha-0/ml-from-scratch/tree/main/03-perceptron-logistic-regression">Code and full results for perceptron and logistic regression</a></p>
+<h2>4. Support vector machines</h2>
+<p>I wrote training as a quadratic program in three forms (hard margin, soft margin, and the dual with kernels) and handed it to the <code>cvxopt</code> solver. With a hard margin, data that a line cannot split has no solution at all. The soft margin did best at C = 0.001, with 0.935 validation accuracy.</p>
+<div class="table"><table>
+<tr><th>Kernel, on data a line cannot split</th><th class="n">Training accuracy</th></tr>
+<tr><td>Linear</td><td class="n">0.69</td></tr>
+<tr><td>Polynomial, degree 2</td><td class="n">1.0</td></tr>
+<tr><td>RBF</td><td class="n">1.0</td></tr>
+</table></div>
+<figure class="small">
+<img src="media/part3_linear_kernel.png" width="640" height="480" alt="Linear SVM boundary cutting through four clusters" loading="lazy">
+<figcaption>Linear kernel: one straight line cannot separate the four clusters.</figcaption>
+</figure>
+<figure class="small">
+<img src="media/part3_rbf_kernel.png" width="640" height="480" alt="RBF SVM boundary around two of the four clusters" loading="lazy">
+<figcaption>RBF kernel on the same data.</figcaption>
+</figure>
+<figure class="small">
+<img src="media/part2_C_tuning.png" width="640" height="480" alt="Training and validation accuracy for values of C" loading="lazy">
+<figcaption>Soft margin accuracy for each value of C. A very large C loses validation accuracy.</figcaption>
+</figure>
+<p><a href="https://github.com/talha-0/ml-from-scratch/tree/main/04-svm">Code and full results for SVM</a></p>
+<h2>Course project</h2>
+<p>The final project of the same course compares seven model types on two public datasets, bank marketing and dry beans. It has <a href="https://talha-0.github.io/ml-classifier-comparison/">its own page</a> and <a href="https://github.com/talha-0/ml-classifier-comparison">its own repo</a>.</p>
+<h2>How to reproduce</h2>
+<p>You can read all the code and compare against the saved figures, but the scripts will not run from the repo alone. The datasets were handed out with the assignments and are not included, and neither are a few unchanged starter files. The <a href="https://github.com/talha-0/ml-from-scratch#how-to-reproduce">README</a> lists what is missing and how to run each script once you have it.</p>
+<ul>
+<li>Code: <a href="https://github.com/talha-0/ml-from-scratch">github.com/talha-0/ml-from-scratch</a></li>
+<li>Data: small course datasets, no public link</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>These are small 2D datasets from the course, so the accuracy numbers say little about real data.</li>
+<li>The perceptron, logistic regression and kernel results are on training data only.</li>
+<li>The SVM uses a library solver. I built the matrices it needs, not the solver itself.</li>
+</ul>
+<footer>Talha Khan, Hofstra University. <a href="https://github.com/talha-0/ml-from-scratch">Code on GitHub</a></footer>
+</main>
+</body>
+</html>
